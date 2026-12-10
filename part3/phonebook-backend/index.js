@@ -118,7 +118,7 @@ app.post("/api/persons", (req, res, next) => {
     });
 });
 
-app.put("/api/person/:id", (req, res, next) => {
+app.put("/api/persons/:id", (req, res, next) => {
   const { name, number } = req.body;
 
   if (!name || !number) {
@@ -134,7 +134,7 @@ app.put("/api/person/:id", (req, res, next) => {
       person.number = number;
 
       return person.save().then((updatedPerson) => {
-        response.json(updatedPerson);
+        res.json(updatedPerson);
       });
     })
     .catch((error) => {
@@ -146,15 +146,21 @@ app.delete("/api/persons/:id", (req, res, next) => {
   console.log("recd to delete");
   Person.findByIdAndDelete(req.params.id)
     .then((deletedPerson) => {
-      console.log(deletedPerson);
+      if (!deletedPerson) {
+        return res.status(404).end();
+      }
+
+      const formattedPerson = deletedPerson.toObject();
+      formattedPerson.id = formattedPerson._id.toString();
+      delete formattedPerson._id;
+      delete formattedPerson.__v;
+      console.log("this is deleted person", formattedPerson);
+      return res.status(200).json(formattedPerson);
     })
     .catch((err) => {
       console.log(err);
       next(err);
     });
-
-  // Either there was a person or not, sending 204
-  res.status(204).end();
 });
 
 const unknownHandler = (req, res) => {
