@@ -65,28 +65,37 @@ app.get("/info", (req, res) => {
     });
 });
 
-app.get("/api/persons", (req, res) => {
-  Person.find({}).then((persons) => {
-    if (!persons || persons.length === 0) {
-      return res.send("There are no person info stored.");
-    }
-    res.json(persons);
-  });
+app.get("/api/persons", (req, res, next) => {
+  Person.find({})
+    .then((persons) => {
+      if (!persons || persons.length === 0) {
+        return res.send("There are no person info stored.");
+      }
+      res.json(persons);
+    })
+    .catch((err) => {
+      console.log(err);
+      next(err);
+    });
 });
 
 app.get("/api/persons/:id", (req, res) => {
-  Person.findById(req.params.id).then((person) => {
-    if (person) {
+  Person.findById(req.params.id)
+    .then((person) => {
+      if (!person) {
+        res
+          .status(404)
+          .json({ error: `No person found with id ${req.params.id}` });
+      }
       res.json(person);
-    } else {
-      res
-        .status(404)
-        .json({ error: `No person found with id ${req.params.id}` });
-    }
-  });
+    })
+    .catch((err) => {
+      console.log(err);
+      next(err);
+    });
 });
 
-app.post("/api/persons", (req, res) => {
+app.post("/api/persons", (req, res, next) => {
   const { name, number } = req.body;
 
   if (!name || !number) {
@@ -98,17 +107,74 @@ app.post("/api/persons", (req, res) => {
     number,
   });
 
-  newPerson.save().then((person) => {
-    res.json(person);
-  });
+  newPerson
+    .save()
+    .then((person) => {
+      res.json(person);
+    })
+    .catch((err) => {
+      console.log(err);
+      next(err);
+    });
 });
 
-app.delete("/api/persons/:id", (req, res) => {
-  Person.findByIdAndDelete(req.params.id);
+app.put("/api/person/:id", (req, res, next) => {
+  const { name, number } = req.body;
+
+  if (!name || !number) {
+    return res.status(400).json({ error: "name or number field is missing" });
+  }
+
+  Person.findById(req.params.id)
+    .then((person) => {
+      if (!person) {
+        return res.status(404).end();
+      }
+      person.name = name;
+      person.number = number;
+
+      return person.save().then((updatedPerson) => {
+        response.json(updatedPerson);
+      });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+app.delete("/api/persons/:id", (req, res, next) => {
+  console.log("recd to delete");
+  Person.findByIdAndDelete(req.params.id)
+    .then((deletedPerson) => {
+      console.log(deletedPerson);
+    })
+    .catch((err) => {
+      console.log(err);
+      next(err);
+    });
 
   // Either there was a person or not, sending 204
   res.status(204).end();
 });
+
+const unknownHandler = (req, res) => {
+  res.status(404).send({ error: "unknown endpoint" });
+};
+
+app.use(unknownHandler);
+
+// global error handler
+const globalErrorHandler = (err, req, res, next) => {
+  console.error(err.message);
+
+  if (err.name === "CastError") {
+    return res.status(400).send({ error: "malformed id" });
+  }
+
+  next(err);
+};
+
+app.use(globalErrorHandler);
 
 const PORT = process.env.PORT || 3001;
 
