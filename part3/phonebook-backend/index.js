@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const morgan = require("morgan");
-const Person = require("./models/notes");
+const Person = require("./models/person");
 
 const app = express();
 app.use(express.static("dist"));
@@ -98,10 +98,6 @@ app.get("/api/persons/:id", (req, res) => {
 app.post("/api/persons", (req, res, next) => {
   const { name, number } = req.body;
 
-  if (!name || !number) {
-    return res.status(400).json({ error: "name or number field is missing" });
-  }
-
   const newPerson = new Person({
     name,
     number,
@@ -175,8 +171,9 @@ const globalErrorHandler = (err, req, res, next) => {
 
   if (err.name === "CastError") {
     return res.status(400).send({ error: "malformed id" });
+  } else if (err.name === "ValidationError") {
+    return res.status(400).json({ error: err.message });
   }
-
   next(err);
 };
 

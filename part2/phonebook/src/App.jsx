@@ -72,7 +72,13 @@ const App = () => {
         }, 5000);
       })
       .catch((e) => {
-        setErrorMessage(e.message);
+        let message = e.message;
+        console.log(e.response.data.error);
+        if (e.response.data) {
+          message = e.response.data.error;
+        }
+        setErrorMessage(message);
+        console.log(message);
         setTimeout(() => {
           setErrorMessage(null);
         }, 5000);
@@ -109,7 +115,7 @@ const App = () => {
       <h2>Phonebook</h2>
 
       {message && <p className="success">{message}</p>}
-      {errorMessage && <p className="error">{message}</p>}
+      {errorMessage && <p className="error">{errorMessage}</p>}
 
       <Filter filter={filter} setFilter={setFilter} />
 

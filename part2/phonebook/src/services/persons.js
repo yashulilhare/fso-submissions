@@ -7,7 +7,10 @@ const getAll = () => {
 };
 
 const create = (person) => {
-  return axios.post(baseUrl, person).then((response) => response.data);
+  return axios.post(baseUrl, person).then((response) => {
+    console.log("this is response data", response.data);
+    return response.data;
+  });
 };
 
 const update = (id, person) => {
