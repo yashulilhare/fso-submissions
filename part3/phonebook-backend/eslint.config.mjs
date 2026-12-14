@@ -1,6 +1,6 @@
 import globals from "globals";
 import js from "@eslint/js";
-import stylisticJS from "@stylistic/eslint-plugin";
+import stylisticJs from "@stylistic/eslint-plugin";
 
 export default [
   js.configs.recommended,
@@ -12,7 +12,7 @@ export default [
       ecmaVersion: "latest",
     },
     plugins: {
-      "@stylistic/js": stylisticJS,
+      "@stylistic/js": stylisticJs,
     },
     rules: {
       "@stylistic/js/indent": ["error", 2],
@@ -25,6 +25,8 @@ export default [
       "arrow-spacing": ["error", { before: true, after: true }],
       "no-console": "off",
     },
+  },
+  {
     ignores: ["dist/**"],
   },
 ];
